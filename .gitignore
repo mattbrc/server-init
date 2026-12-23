@@ -15,3 +15,16 @@ Thumbs.db
 # Temporary files
 *.tmp
 temp/
+
+# Local credentials and runtime state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.codex/
+.claude/
+.claude.json
+.pm2/
+.cloudflared/
+node_modules/
