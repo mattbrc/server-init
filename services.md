@@ -1,5 +1,7 @@
 # Keep an app running with PM2
 
+**Already installed PM2 through [Server Init](installer.md)?** Run `sudo -iu appsvc` and start at [step 2](#2-start-one-process). After adding your app run `pm2 save`. Log rotation and the startup unit are already set up, so skip steps 3 and 4.
+
 Optional. [PM2](https://pm2.keymetrics.io/docs/usage/quick-start/) supervises long-running processes such as Discord bots, queue workers, APIs and web apps. Use a systemd timer or cron for a job meant to run once and exit. A process that exits normally can otherwise restart in a loop.
 
 ## 1. Create a service account

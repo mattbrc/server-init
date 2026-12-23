@@ -99,7 +99,7 @@ server {
 }
 EOF
 sudo ln -s /etc/nginx/sites-available/app /etc/nginx/sites-enabled/app
-sudo nginx -t && sudo systemctl reload nginx
+sudo nginx -t && sudo systemctl enable --now nginx && sudo systemctl reload nginx
 ```
 
 Once the site passes validation, open UFW as above. Immediately request the certificate and redirect HTTP. Wait for HTTPS before sending credentials. [Certbot](https://certbot.eff.org/instructions?ws=nginx&os=snap) edits the site configuration.

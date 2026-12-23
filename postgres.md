@@ -1,5 +1,7 @@
 # PostgreSQL for a local app
 
+**Already installed PostgreSQL through [Server Init](installer.md)?** The `appsvc` role and `myapp` database are ready. Skip creation and go to [connecting your app](#3-connect-a-nodejs-app) and [testing backups](#4-back-up-and-rehearse-recovery).
+
 For a **fresh Ubuntu Server 24.04 LTS** VPS or Pi running the app and database together. This uses the Ubuntu PostgreSQL 16 package and a Unix socket. The app can restart without a password file. Keep port 5432 closed in UFW, the provider firewall and your router.
 
 This example gives one Linux account, `appsvc`, ownership of one database, `myapp`. Every process running as `appsvc` can read and modify it. Use separate Linux users, Postgres roles and databases for unrelated apps. If you're managing an existing cluster, inspect it and back it up first. **Changing the listening settings below disconnects TCP clients across that cluster.**

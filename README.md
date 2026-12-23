@@ -1,8 +1,24 @@
 # Server Init
 
-Set up **Ubuntu Server 24.04 LTS** for coding over SSH and running applications. These are manual playbooks. Pick your machine, work through the checkpoints and add only the services you need.
+Set up **Ubuntu Server 24.04 LTS** on a cloud VPS or Raspberry Pi for coding over SSH and running apps. Use the interactive installer, let a coding agent preview a plan, or follow the individual guides.
 
-## Start here
+## Quick start
+
+On a **fresh** amd64 or arm64 machine, connect over SSH as root or an administrator with sudo. Keep recovery access available. This command downloads a [pinned installer](https://github.com/mattbrc/server-init/blob/39e0d4d444722fe2c0cec619b26d893094d4245c/setup.py) to a temporary file and runs it with administrator privileges. Review the code first. You'll need Bash, curl, sudo and Python 3.
+
+```bash
+(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://raw.githubusercontent.com/mattbrc/server-init/39e0d4d444722fe2c0cec619b26d893094d4245c/setup.py -o "$f" && sudo --preserve-env=SSH_CONNECTION /usr/bin/python3 -I "$f")
+```
+
+1. **Coding first** installs Codex, Claude Code or both under `dev`, with Git and tmux. This is the quickest way to [let an agent plan the rest](installer.md#hand-off-to-an-agent).
+2. **Server** adds automatic security updates, Fail2ban and choices for Node, PM2, PostgreSQL, a reverse proxy and Cloudflare Tunnel.
+3. **Custom** lets you choose each component individually.
+
+Review the plan before confirming. SSH and firewall changes have a separate [login checkpoint](installer.md#protect-your-ssh-access). Agent sign-in, app deployment and domain setup stay manual. Rerun the menu with `sudo --preserve-env=SSH_CONNECTION server-init`.
+
+See [installer options and recovery](installer.md) for unattended commands, reruns and troubleshooting.
+
+## Manual setup
 
 | Machine | First steps | Daily SSH | Administration |
 | --- | --- | --- | --- |

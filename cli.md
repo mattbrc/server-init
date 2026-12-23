@@ -1,5 +1,7 @@
 # Use a coding agent over SSH
 
+**Already used the [installer](installer.md)?** Skip the downloads below. Log in as `dev` or use `sudo -iu dev`, then run `codex login --device-auth` or `claude auth login`. See [daily workflow](#daily-workflow) and the [agent handoff](installer.md#hand-off-to-an-agent).
+
 After [VPS setup](init.md) or [Pi setup](pi.md), run `ssh vps` or `ssh pi` on your computer. In the local SSH commands below, replace `vps` with `pi` for a Raspberry Pi. Confirm `whoami` prints `dev` on the server. Pick either installer below or run both. Each installs a terminal CLI for this user. You can skip Node.js, PM2 and web hosting entirely.
 
 On the server, prepare a private workspace. Ubuntu's default Bash login profile adds `~/.local/bin` when it exists. The export also covers this session.
