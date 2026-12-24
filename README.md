@@ -4,19 +4,41 @@ Set up **Ubuntu Server 24.04 LTS** on a cloud VPS or Raspberry Pi for coding ove
 
 ## Quick start
 
-On a **fresh** amd64 or arm64 machine, connect over SSH as root or an administrator with sudo. Keep recovery access available. This command downloads a [pinned installer](https://github.com/mattbrc/server-init/blob/39e0d4d444722fe2c0cec619b26d893094d4245c/setup.py) to a temporary file and runs it with administrator privileges. Review the code first. You'll need Bash, curl, sudo and Python 3.
+Connect to your fresh Ubuntu server over SSH as root or a sudo administrator. On your phone, [open the quick start](https://mattbrc.github.io/server-init/) and tap **Copy command**, or type this in the terminal.
 
 ```bash
-(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://raw.githubusercontent.com/mattbrc/server-init/39e0d4d444722fe2c0cec619b26d893094d4245c/setup.py -o "$f" && sudo --preserve-env=SSH_CONNECTION /usr/bin/python3 -I "$f")
+curl -fsSL https://mattbrc.github.io/server-init/go | sh
 ```
 
-1. **Coding first** installs Codex, Claude Code or both under `dev`, with Git and tmux. This is the quickest way to [let an agent plan the rest](installer.md#hand-off-to-an-agent).
+This runs the [launcher](docs/go) from GitHub Pages. It checks the downloaded [installer](https://github.com/mattbrc/server-init/blob/b21fc30b0d8504e9bd497764ceebefa7a5bdfed5/setup.py) against a pinned SHA-256 digest before starting the menu as administrator. Review both first or [use the pinned download directly](installer.md#review-before-running).
+
+1. **Coding first** installs Codex, Claude Code or both under `dev`, with Git and tmux. This is the quickest way to [let an agent plan the rest](#hand-off-to-an-agent).
 2. **Server** adds automatic security updates, Fail2ban and choices for Node, PM2, PostgreSQL, a reverse proxy and Cloudflare Tunnel.
 3. **Custom** lets you choose each component individually.
 
-Review the plan before confirming. SSH and firewall changes have a separate [login checkpoint](installer.md#protect-your-ssh-access). Agent sign-in, app deployment and domain setup stay manual. Rerun the menu with `sudo --preserve-env=SSH_CONNECTION server-init`.
+Review the plan before confirming. SSH and firewall changes have a separate [login checkpoint](installer.md#protect-your-ssh-access). Keep recovery access available. On a phone, defer SSH changes if you can't test a second session or your IP may change. Reopen the menu later with `sudo --preserve-env=SSH_CONNECTION server-init`.
 
-See [installer options and recovery](installer.md) for unattended commands, reruns and troubleshooting.
+## Hand off to an agent
+
+Choose **1 · Coding first**. Sign in as `dev` or switch from the admin shell with `sudo -iu dev`. For Codex, run `codex login --device-auth` then `codex`. For Claude Code, run `claude auth login` then `claude`. [Sign-in help](cli.md)
+
+**Ask your agent**
+
+> Set up this server for a Discord bot with PM2 and PostgreSQL. Use `server-init --help` and preview the changes before installation. Explain the plan and give me the admin command to review. Don't apply it.
+
+**The agent previews as `dev`** without sudo. Use `--target pi` instead of `--target vps` for a Raspberry Pi in both commands.
+
+```bash
+server-init --target vps --install pm2,postgres --dry-run
+```
+
+**You review and run the command in your admin session** if the plan looks right.
+
+```bash
+sudo server-init --target vps --install pm2,postgres --apply
+```
+
+This prepares PM2 and a local database for `appsvc`. You'll still need to [deploy the bot and save its process](services.md#2-start-one-process). The preview lists requested components. Checks for existing services happen during installation. See [installer options and recovery](installer.md).
 
 ## Manual setup
 

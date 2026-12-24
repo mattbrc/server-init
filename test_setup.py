@@ -4,11 +4,30 @@ from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, mock
+import hashlib
 import os
+import re
 import subprocess
 import unittest
 
 import setup
+
+
+class ReleaseTests(TestCase):
+    def test_phone_launcher_and_instructions_match(self):
+        repo = Path(__file__).resolve().parent
+        script = (repo / "docs/go").read_text()
+        subprocess.run(["sh", "-n"], input=script, text=True, check=True)
+        checksum = hashlib.sha256((repo / "setup.py").read_bytes()).hexdigest()
+        self.assertIn("checksum=" + checksum, script)
+        revision = re.search(r"^    revision=([a-f0-9]{40})$", script, re.M).group(1)
+        for file in ("README.md", "installer.md", "docs/index.html"):
+            text = (repo / file).read_text()
+            self.assertIn(f"{revision}/setup.py", text)
+            if file == "installer.md":
+                self.assertIn(checksum, text)
+            else:
+                self.assertIn("curl -fsSL https://mattbrc.github.io/server-init/go | sh", text)
 
 
 class MenuTests(TestCase):

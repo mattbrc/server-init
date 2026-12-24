@@ -2,6 +2,26 @@
 
 Use the [quick start](README.md#quick-start) on **fresh Ubuntu Server 24.04 LTS**, amd64 or arm64, booted with systemd. On a Raspberry Pi, first [flash the image and connect as deploy](pi.md#1-prepare-the-pi). On a VPS, [start with a key-based root login](init.md#1-prepare-access-on-your-computer). Keep the original connection open. The installer is for provisioning a new host. For an existing production machine, start with the [security review](security.md).
 
+## Review before running
+
+The [phone command](README.md#quick-start) runs a short shell script served from GitHub Pages. This launcher can change when the repository is updated. It downloads a fixed revision of the installer and verifies the file before invoking Python. Use a normal interactive SSH shell with a terminal, curl, Python 3 and sudo (unless root). Don't prefix the pipe with sudo.
+
+To inspect the exact release without piping a launcher to a shell, download and check it first. Run these blocks in the same terminal.
+
+```bash
+file=$(mktemp) &&
+curl -fsSL https://raw.githubusercontent.com/mattbrc/server-init/b21fc30b0d8504e9bd497764ceebefa7a5bdfed5/setup.py -o "$file" &&
+printf '%s  %s\n' 'cbbc62737c1acaf579fa7d84ff01851c66390372526fdb5037d8700d35dd7014' "$file" | sha256sum -c - &&
+less "$file"
+```
+
+Continue only if verification succeeds and you trust the file. Exit the viewer with `q`.
+
+```bash
+sudo --preserve-env=SSH_CONNECTION /usr/bin/python3 -I "$file"
+rm -f "$file"
+```
+
 ## Coding first
 
 1. Pick your machine and **1**, then choose `codex`, `claude` or `both`. The SSH and UFW option is separate. Review the printed selection before answering `y`.
@@ -11,7 +31,7 @@ Use the [quick start](README.md#quick-start) on **fresh Ubuntu Server 24.04 LTS*
 
 ## Hand off to an agent
 
-The installer leaves `/usr/local/bin/server-init` available to all users. Give the agent a task like this, replacing the example with what you want to run.
+The installer leaves `/usr/local/bin/server-init` available to all users. Its `--help` includes the agent workflow even without a checkout. See the [VPS example](README.md#hand-off-to-an-agent) or give the agent a task like this for a Pi.
 
 > I'm on an Ubuntu Raspberry Pi. I want a Discord bot with PM2 and a local PostgreSQL database. Check the machine and run `server-init --help`. Preview the minimum additions with `--dry-run`. Tell me which accounts and ports are involved, flag any conflicts and give me the exact admin command. Don't apply changes or read secrets.
 
