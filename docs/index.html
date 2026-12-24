@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Server Init · Ubuntu Server over SSH</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; background:#101818; color:#eff8f5; font:17px/1.55 system-ui,sans-serif }
+  main { width:min(100% - 40px, 710px); margin:clamp(42px,12vh,135px) auto }
+  h1 { letter-spacing:-.055em; font-size:clamp(44px,9vw,76px); line-height:1.05; margin:.25em 0 }
+  h2 { font-size:1.3em; margin-top:2em; letter-spacing:-.025em }
+  p,li { color:#bfd1cc }
+  a,small { color:#85edd0 }
+  small,code { font-family:ui-monospace,monospace }
+  small { letter-spacing:.1em }
+  section { background:#192929; border:1px solid #375451; padding:18px; border-radius:12px; margin:26px 0 14px }
+  code { overflow-wrap:anywhere; font-size:.92em }
+  button { margin-top:18px; border:0; border-radius:7px; padding:12px 18px; background:#85edd0; color:#0c2521; font:600 16px system-ui; cursor:pointer }
+  li { margin:.55em 0 }
+  nav { display:flex; gap:20px; flex-wrap:wrap; font-size:.9em }
+</style>
+<main>
+  <small>UBUNTU SERVER 24.04 LTS</small>
+  <h1>Server Init</h1>
+  <p>Connect to your fresh VPS or Raspberry Pi over SSH. Run this command as root or a sudo administrator to open the setup menu.</p>
+  <section>
+    <code id="command">curl -fsSL https://mattbrc.github.io/server-init/go | sh</code><br>
+    <button type="button" id="copy" aria-live="polite">Copy command</button>
+  </section>
+  <nav>
+    <a href="https://github.com/mattbrc/server-init/blob/main/docs/go">Review launcher</a>
+    <a href="https://github.com/mattbrc/server-init/blob/b21fc30b0d8504e9bd497764ceebefa7a5bdfed5/setup.py">Review installer</a>
+  </nav>
+  <h2>Start with a coding agent</h2>
+  <ol>
+    <li>Choose <strong>1 · Coding first</strong> and select Codex, Claude Code or both.</li>
+    <li>Review the plan. Keep your recovery console available if changing SSH access.</li>
+    <li>Sign in as <code>dev</code> and ask your agent to preview additional services. Review and run the admin command separately.</li>
+  </ol>
+  <a href="https://github.com/mattbrc/server-init#hand-off-to-an-agent">See an example with PM2 and PostgreSQL →</a>
+</main>
+<script>
+  const button = document.getElementById('copy')
+  const command = document.getElementById('command')
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(command.textContent)
+      button.textContent = 'Copied'
+    } catch {
+      window.getSelection().selectAllChildren(command)
+      button.textContent = 'Select Copy on your device'
+    }
+  })
+</script>
+</html>

@@ -1,0 +1,25 @@
+#!/bin/sh
+# Keep the launcher in one block so a partial download cannot start the installer.
+(
+    set -eu
+    if ! ( : </dev/tty ) 2>/dev/null; then
+        echo 'Open an interactive SSH terminal to run Server Init.' >&2
+        exit 1
+    fi
+    exec </dev/tty
+    revision=b21fc30b0d8504e9bd497764ceebefa7a5bdfed5
+    checksum=cbbc62737c1acaf579fa7d84ff01851c66390372526fdb5037d8700d35dd7014
+    file=$(mktemp)
+    trap 'rm -f "$file"' EXIT
+    curl -qfsSL --proto '=https' --proto-redir '=https' --retry 2 \
+        "https://raw.githubusercontent.com/mattbrc/server-init/$revision/setup.py" -o "$file"
+    printf '%s  %s\n' "$checksum" "$file" | sha256sum --check --status - || {
+        echo 'Server Init checksum mismatch. Nothing was installed.' >&2
+        exit 1
+    }
+    if [ "$(id -u)" = 0 ]; then
+        /usr/bin/python3 -I "$file"
+    else
+        sudo --preserve-env=SSH_CONNECTION /usr/bin/python3 -I "$file"
+    fi
+)
