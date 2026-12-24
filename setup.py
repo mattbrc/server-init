@@ -133,7 +133,16 @@ def wizard():
 
 
 def parse(argv):
-    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    p = argparse.ArgumentParser(
+        description=__doc__, allow_abbrev=False,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Agent workflow after Coding first
+  As dev, preview the plan without sudo. For a Discord bot with a local database:
+    server-init --target vps --install pm2,postgres --dry-run
+  Use --target pi on a Raspberry Pi. Explain the plan and give the user the
+  printed admin command to run separately. Leave --apply to the administrator.
+  A preview does not check existing services or change SSH and firewall rules.
+  https://github.com/mattbrc/server-init#hand-off-to-an-agent""")
     p.add_argument("--target", choices=("pi", "vps"))
     p.add_argument("--install", help="Comma-separated names: base, " + ", ".join(OPTIONS))
     mode = p.add_mutually_exclusive_group()
@@ -156,7 +165,7 @@ def parse(argv):
     return target, items, harden, interactive, a.apply
 
 
-def plan(target, items, harden):
+def plan(target, items, harden, interactive):
     print(f"\nPlan for {target}  |  Ubuntu Server 24.04 LTS")
     print("  + Base tools (tmux, Git, curl, SSH client, editor) and /usr/local/bin/server-init")
     if items & DEV or harden:
@@ -173,9 +182,11 @@ def plan(target, items, harden):
     else:
         print("  SSH access and firewall rules stay unchanged.")
     print("  No reboot, agent sign-in, DNS changes or public web ports.")
+    if interactive:
+        return
     names = ",".join(k for k in OPTIONS if k in items) or "base"
     command = "server-init" if COMMAND.is_file() else "python3 -I " + shlex.quote(str(Path(__file__).resolve()))
-    print(f"\nPackage command: sudo {command} --target {target} --install {names} --apply")
+    print(f"\nFor the administrator to review and run separately:\nsudo {command} --target {target} --install {names} --apply")
 
 
 def installed(package):
@@ -526,7 +537,7 @@ Only deploy and dev will retain SSH access. A Pi will allow only this client IP.
     return True
 
 
-def next_steps(items, harden):
+def next_steps(target, items, harden):
     print("\nSetup complete. Review your next steps:")
     if not harden:
         print("  Review SSH and firewall hardening:", DOCS + "init.md#3-require-public-keys")
@@ -537,8 +548,11 @@ def next_steps(items, harden):
     if "claude" in items:
         print("  As dev: claude auth login  then  claude")
     if items & {"codex", "claude"}:
-        print('  Ask your agent: "Run server-init --help. Preview my next setup with --dry-run.')
-        print('  Explain the plan and give me the admin command. Do not apply it."')
+        machine = "Raspberry Pi" if target == "pi" else "VPS"
+        print(f'  Example prompt: "Set up this {machine} for a Discord bot with PM2 and PostgreSQL.')
+        print('  Run server-init --help, then preview the plan without sudo. Give me the admin')
+        print('  command to review. Do not apply it."')
+        print(f"  Agent preview: server-init --target {target} --install pm2,postgres --dry-run")
     if "pm2" in items:
         print("  As admin: sudo -iu appsvc. Start your app, then pm2 save. Steps 2–3:", DOCS + "services.md")
     if "postgres" in items:
@@ -588,12 +602,12 @@ def install(target, items, harden, interactive):
                 {"updates": configure_updates, "fail2ban": configure_fail2ban,
                  "pm2": setup_pm2, "postgres": setup_postgres, "cloudflared": setup_tunnel}[name]()
             print(f"Verified step: {name}")
-    next_steps(items, harden)
+    next_steps(target, items, harden)
 
 
 def main(argv):
     target, items, harden, interactive, apply = parse(argv)
-    plan(target, items, harden)
+    plan(target, items, harden, interactive)
     if interactive:
         apply = yes("Install this selection now")
     if not apply:

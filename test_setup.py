@@ -37,6 +37,19 @@ class MenuTests(TestCase):
             ask.assert_not_called()
             install.assert_called_once_with("vps", {"codex", "claude"}, False, False)
 
+    def test_help_explains_the_agent_preview_without_a_checkout(self):
+        with self.assertRaises(SystemExit) as stop:
+            setup.main(["--help"])
+        self.assertEqual(stop.exception.code, 0)
+        self.assertIn("server-init --target vps --install pm2,postgres --dry-run", self.stdout.getvalue())
+        self.assertIn("Leave --apply to the administrator", self.stdout.getvalue())
+
+    def test_handoff_uses_selected_machine(self):
+        for target, agent in (("vps", "codex"), ("pi", "claude")):
+            with redirect_stdout(StringIO()) as out:
+                setup.next_steps(target, {agent}, False)
+            self.assertIn(f"server-init --target {target} --install pm2,postgres --dry-run", out.getvalue())
+
     def test_reject_incomplete_or_conflicting_flags(self):
         for args in ("--apply", "--target pi", "--target pi --install abc",
                      "--target pi --install nginx,caddy", "--target pi --install pm2 --dry-run --apply"):
